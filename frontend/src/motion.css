@@ -1,0 +1,121 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Everything the Motion page needs beyond Tailwind: dark theme tokens (scoped to .motion-dark), glass / press helpers, the
+   animated border beam, liquid input, avatar blink and text shimmer. Import once from your app entry. */
+@layer base {
+  * { @apply border-border; }
+  h1, h2, h3 { letter-spacing: -0.03em; text-wrap: balance; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+
+  /* The Motion page is always dark, whatever the site theme is. */
+  .motion-dark {
+    color-scheme: dark;
+    --background: 0 0% 6.3%;
+    --foreground: 0 0% 96%;
+    --card: 0 0% 7.5%;
+    --card-foreground: 0 0% 96%;
+    --popover: 0 0% 7%;
+    --popover-foreground: 0 0% 96%;
+    --primary: 0 0% 96%;
+    --primary-foreground: 0 0% 7%;
+    --secondary: 0 0% 13%;
+    --secondary-foreground: 0 0% 96%;
+    --muted: 0 0% 13%;
+    --muted-foreground: 0 0% 62%;
+    --accent: 0 0% 15%;
+    --accent-foreground: 0 0% 96%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 98%;
+    --warning: 38 92% 50%;
+    --warning-foreground: 38 95% 8%;
+    --border: 0 0% 16%;
+    --input: 0 0% 18%;
+    --ring: 0 0% 70%;
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+  }
+
+  /* Translucent chrome, display type, press feedback (apple-design). */
+  .motion-dark .glass {
+    background: rgba(18, 18, 18, 0.55);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    backdrop-filter: blur(20px) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-top-color: rgba(255, 255, 255, 0.14);
+  }
+  .motion-dark .display {
+    font-size: clamp(2.4rem, 6vw, 4.6rem);
+    line-height: 1.04;
+    letter-spacing: -0.035em;
+    font-optical-sizing: auto;
+  }
+  .motion-dark .press { transition: transform 120ms ease-out, background-color 150ms ease; }
+  .motion-dark .press:active { transform: scale(0.97); }
+  @media (prefers-reduced-transparency: reduce) {
+    .motion-dark .glass { background: rgb(20, 20, 20); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  }
+  @media (prefers-contrast: more) {
+    .motion-dark .glass { background: rgb(12, 12, 12); border-color: rgba(255, 255, 255, 0.5); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .motion-dark .press:active { transform: none; }
+  }
+
+  /* 21st.dev Border Beam (@gooseui) and Text Shimmer (Agent Elements). */
+  @keyframes border-beam-spin { from { --beam-angle: 0deg; } to { --beam-angle: 360deg; } }
+  .border-beam-ring {
+    padding: var(--border-width);
+    background: linear-gradient(var(--beam-angle, 0deg), transparent 0%, transparent 35%, var(--color-from) 50%, var(--color-to) 65%, transparent 80%, transparent 100%);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    animation: border-beam-spin var(--duration) linear infinite var(--delay);
+  }
+  /* Liquid input: spinning edge + caret (21st.dev Liquid Multimodal Input) */
+  @keyframes lmi-spin { to { --lmi-angle: 360deg; } }
+  .lmi-border { animation: lmi-spin 32s linear infinite; }
+  @keyframes lmi-caret { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+  .lmi-caret { animation: lmi-caret 1s step-end infinite; }
+  @media (prefers-reduced-motion: reduce) { .lmi-border, .lmi-caret { animation: none; } }
+  /* AI avatar blink (21st.dev avatar primitive) */
+  @keyframes av-blink { 0%, 88%, 100% { transform: scaleY(1); } 93% { transform: scaleY(0.07); } 97% { transform: scaleY(0.07); } }
+  @media (prefers-reduced-motion: reduce) { [style*='av-blink'] { animation: none !important; } }
+  @keyframes text-shimmer { from { background-position: 100% center; } to { background-position: 0% center; } }
+  .text-shimmer {
+    display: inline-block;
+    background-size: 250% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    background-image: linear-gradient(90deg, #a3a3a3 0%, #a3a3a3 40%, #f5f5f5 50%, #a3a3a3 60%, #a3a3a3 100%);
+    background-repeat: no-repeat;
+    animation: text-shimmer 2s linear infinite;
+  }
+
+  /* Agent activity rail (ai-agent-response.tsx) */
+  @keyframes agent-fade { from { opacity: 0; transform: translateY(2px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes agent-row-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes agent-shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+  .agent-shimmer-text {
+    background-image: linear-gradient(100deg, hsl(var(--muted-foreground)) 42%, hsl(var(--foreground)) 50%, hsl(var(--muted-foreground)) 58%);
+    background-size: 220% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: agent-shimmer 3.4s linear infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .border-beam-ring, .text-shimmer, .agent-shimmer-text { animation: none; }
+  }
+}
+
+@keyframes marquee { to { transform: translateX(-50%); } }
+
+/* Animatable angles (must be top-level, outside @layer). */
+@property --beam-angle { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+@property --lmi-angle { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
